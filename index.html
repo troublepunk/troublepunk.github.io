@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roots & Ruptures — A Conversation Timeline</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #2B2419;
+    --bg-light: #352B1E;
+    --parchment: #F2E8D5;
+    --terracotta: #C97B3C;
+    --olive: #8A9A7B;
+    --rust: #B8472A;
+    --line: rgba(242, 232, 213, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(201,123,60,0.06), transparent 40%),
+      radial-gradient(circle at 85% 70%, rgba(138,154,123,0.06), transparent 40%);
+    color: var(--parchment);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .header {
+    text-align: center;
+    padding: 5rem 1.5rem 4rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 1rem;
+  }
+
+  .header h1 {
+    font-family: 'Lora', serif;
+    font-weight: 600;
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    max-width: 800px;
+    margin: 0 auto 1rem;
+    line-height: 1.2;
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--terracotta);
+  }
+
+  .header p {
+    font-size: 1rem;
+    color: rgba(242,232,213,0.6);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .timeline {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem 6rem;
+    position: relative;
+  }
+
+  /* The fractured spine */
+  .spine {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    transform: translateX(-1px);
+    z-index: 0;
+  }
+
+  .spine-segment {
+    position: absolute;
+    left: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--olive), var(--terracotta));
+    opacity: 0.5;
+  }
+
+  .node {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 0;
+    margin-bottom: 1rem;
+    z-index: 1;
+  }
+
+  .node.fracture {
+    margin: 3rem 0;
+  }
+
+  .card {
+    background: var(--bg-light);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1.4rem 1.6rem;
+    position: relative;
+  }
+
+  .node:nth-child(odd) .card.question { grid-column: 1; text-align: right; }
+  .node:nth-child(odd) .card.reveal { grid-column: 3; }
+  .node:nth-child(even) .card.question { grid-column: 3; }
+  .node:nth-child(even) .card.reveal { grid-column: 1; text-align: right; }
+
+  .card.empty { background: transparent; border: none; }
+
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+
+  .card.question .label { color: var(--olive); }
+  .card.reveal .label { color: var(--terracotta); }
+
+  .card p {
+    font-size: 0.95rem;
+    color: rgba(242,232,213,0.9);
+  }
+
+  .card.question p {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--parchment);
+  }
+
+  /* center marker */
+  .marker {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+  }
+
+  .marker .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--terracotta);
+    box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--line);
+  }
+
+  .node.fracture .marker .dot {
+    background: var(--rust);
+    border-color: var(--rust);
+    box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--line), 0 0 16px rgba(184,71,42,0.5);
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Fracture crack effect */
+  .crack {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust);
+    padding: 0.6rem 0;
+    position: relative;
+  }
+
+  .crack::before, .crack::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 35%;
+    height: 1px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--rust) 0, var(--rust) 4px, transparent 4px, transparent 8px
+    );
+  }
+  .crack::before { left: 1rem; }
+  .crack::after { right: 1rem; }
+
+  .footer {
+    text-align: center;
+    padding: 3rem 1.5rem 5rem;
+    border-top: 1px solid var(--line);
+    color: rgba(242,232,213,0.45);
+    font-size: 0.85rem;
+  }
+
+  .footer strong { color: var(--olive); }
+
+  /* Mobile */
+  @media (max-width: 720px) {
+    .timeline { padding: 2rem 1rem 4rem; }
+    .spine { left: 28px; transform: none; }
+    .node {
+      grid-template-columns: 56px 1fr;
+      gap: 0;
+    }
+    .marker { grid-column: 1; }
+    .node:nth-child(odd) .card.question,
+    .node:nth-child(even) .card.question,
+    .node:nth-child(odd) .card.reveal,
+    .node:nth-child(even) .card.reveal {
+      grid-column: 2;
+      text-align: left;
+    }
+    .card.empty { display: none; }
+    .card { margin-bottom: 0.8rem; }
+    .crack {
+      grid-column: 1 / -1;
+    }
+    .crack::before { left: 0; width: 20%; }
+    .crack::after { right: 0; width: 20%; }
+    .header { padding: 3rem 1.25rem 2.5rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="eyebrow">Conversation Map</div>
+    <h1>Shared roots, <em>manufactured</em> fault lines</h1>
+    <p>From the olive-brown Essenes of Qumran to the colonial playbook that still shapes borders today — how one thread of questions traced a single pattern across history.</p>
+  </div>
+
+  <div class="timeline">
+    <div class="spine"></div>
+
+    <!-- 1 -->
+    <div class="node">
+      <div class="card question">
+        <span class="label">You asked</span>
+        <p>Were the Essenes brown people?</p>
+      </div>
+      <div class="marker"><div class="dot"></div></div>
+      <div class="card reveal">
+        <span class="label">The reality</span>
+        <p>Yes — indigenous to the Middle East, with olive-brown skin, far from the pale figures of European religious art. They hid their library in the Qumran caves to protect it during a Roman war.</p>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="node">
+      <div class="card question">
+        <span class="label">You shared</span>
+        <p>Skin tone is an organism's "answer to a question asked by a star" — how much protection does this body need?</p>
+      </div>
+      <div class="marker"><div class="dot"></div></div>
+      <div class="card reveal">
+        <span class="label">The science</span>
+        <p>Evolutionary biology agrees almost exactly. Skin tone is a geographic balance — melanin protects folate from intense UV near the equator, while lighter skin allows vitamin D production in northern climates.</p>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="node">
+      <div class="card question">
+        <span class="label">You asked</span>
+        <p>What's the real ancestral feud between Israel and Palestine?</p>
+      </div>
+      <div class="marker"><div class="dot"></div></div>
+      <div class="card reveal">
+        <span class="label">The history</span>
+        <p>Genetic cousins, sharing Canaanite roots. The conflict isn't ancient — it's modern, ignited after centuries of Roman exile, shifting Arab cultural dominance, and two 20th-century national movements converging on the same land.</p>
+      </div>
+    </div>
+
+    <!-- Fracture point -->
+    <div class="node fracture">
+      <div class="card empty"></div>
+      <div class="marker"><div class="dot"></div></div>
+      <div class="card empty"></div>
+    </div>
+    <div class="node">
+      <div class="crack">— the playbook activates —</div>
+    </div>
+
+    <!-- 4 -->
+    <div class="node">
+      <div class="card question">
+        <span class="label">You observed</span>
+        <p>It seems like everything was fine, and then Israel just rewrote the rules in 1948.</p>
+      </div>
+      <div class="marker"><div class="dot"></div></div>
+      <div class="card reveal">
+        <span class="label">The context</span>
+        <p>More of a slow-motion collapse — Jewish refugees buying land from absentee Arab landlords, immigration surging after the Holocaust, and a British withdrawal that left a vacuum and, ultimately, a war.</p>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="node">
+      <div class="card question">
+        <span class="label">You observed</span>
+        <p>That British "two-faced double cross" didn't help.</p>
+      </div>
+      <div class="marker"><div class="dot"></div></div>
+      <div class="card reveal">
+        <span class="label">The playbook</span>
+        <p>During WWI, British officials promised the same territory to three different parties — the Arabs, the Zionists, and themselves — then walked away once it inevitably boiled over.</p>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="node">
+      <div class="card question">
+        <span class="label">You noted</span>
+        <p>They're the colonizers... and white people did this. (smdh)</p>
+      </div>
+      <div class="marker"><div class="dot"></div></div>
+      <div class="card reveal">
+        <span class="label">The big picture</span>
+        <p>The same "divide and rule" strategy left artificial borders, manufactured rivalries, and generational trauma worldwide — from the Partition of India to the borders carved across Africa — with local populations left to navigate the fallout for generations.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    A single thread, traced through <strong>biology</strong>, <strong>ancestry</strong>, and <strong>empire</strong> — same root system, different fractures.
+  </div>
+
+</body>
+</html>
